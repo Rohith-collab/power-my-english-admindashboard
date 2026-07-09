@@ -10,16 +10,16 @@ const StatCard = ({ title, value, icon, trend, color = 'blue' }) => {
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
-      <div className={`p-4 rounded-lg ${colorClasses[color] || colorClasses.blue}`}>
-        <span className="text-2xl">{icon}</span>
+    <div className="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-3 md:gap-4">
+      <div className={`p-3 md:p-4 rounded-lg ${colorClasses[color] || colorClasses.blue}`}>
+        <span className="text-xl md:text-2xl">{icon}</span>
       </div>
-      <div>
-        <p className="text-sm text-gray-500 font-medium">{title}</p>
-        <h3 className="text-2xl font-bold text-gray-800">{value}</h3>
+      <div className="min-w-0">
+        <p className="text-[10px] md:text-sm text-gray-500 font-bold uppercase tracking-tight truncate">{title}</p>
+        <h3 className="text-lg md:text-2xl font-black text-gray-800 truncate">{value}</h3>
         {trend && (
-          <p className={`text-xs mt-1 ${trend.startsWith('+') ? 'text-green-500' : 'text-red-500'}`}>
-            {trend} since last month
+          <p className={`text-[10px] mt-0.5 ${trend.startsWith('+') ? 'text-green-500' : 'text-red-500'} font-medium`}>
+            {trend} <span className="text-gray-400 font-normal">vs last month</span>
           </p>
         )}
       </div>

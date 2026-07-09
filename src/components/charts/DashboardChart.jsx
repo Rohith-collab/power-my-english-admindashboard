@@ -14,33 +14,33 @@ import {
 
 const DashboardChart = ({ data, title, dataKey, color = '#3b82f6', type = 'area' }) => {
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 h-full">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">{title}</h3>
+    <div className="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100 h-full">
+      <h3 className="text-sm md:text-lg font-bold text-gray-800 mb-4 uppercase tracking-wider md:normal-case md:tracking-normal">{title}</h3>
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           {type === 'bar' ? (
-            <BarChart data={data}>
+            <BarChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
               <XAxis 
                 dataKey="name" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fill: '#9ca3af', fontSize: 12 }}
+                tick={{ fill: '#9ca3af', fontSize: 10 }}
                 dy={10}
               />
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fill: '#9ca3af', fontSize: 12 }}
+                tick={{ fill: '#9ca3af', fontSize: 10 }}
               />
               <Tooltip 
                 cursor={{ fill: '#f9fafb' }}
-                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: '12px' }}
               />
-              <Bar dataKey={dataKey} fill={color} radius={[4, 4, 0, 0]} barSize={30} />
+              <Bar dataKey={dataKey} fill={color} radius={[4, 4, 0, 0]} barSize={window.innerWidth < 768 ? 20 : 30} />
             </BarChart>
           ) : (
-            <AreaChart data={data}>
+            <AreaChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
               <defs>
                 <linearGradient id={`color${dataKey}`} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor={color} stopOpacity={0.1}/>
@@ -52,16 +52,16 @@ const DashboardChart = ({ data, title, dataKey, color = '#3b82f6', type = 'area'
                 dataKey="name" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fill: '#9ca3af', fontSize: 12 }}
+                tick={{ fill: '#9ca3af', fontSize: 10 }}
                 dy={10}
               />
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fill: '#9ca3af', fontSize: 12 }}
+                tick={{ fill: '#9ca3af', fontSize: 10 }}
               />
               <Tooltip 
-                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: '12px' }}
               />
               <Area 
                 type="monotone" 

@@ -22,7 +22,6 @@ const Users = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
-  // Changed default sort key from 'name' to 'id'
   const [sortConfig, setSortConfig] = useState({ key: 'id', direction: 'asc' });
   
   // Modal State
@@ -58,10 +57,9 @@ const Users = () => {
     e.preventDefault();
     try {
       setAddingUser(true);
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('users')
-        .insert([newUser])
-        .select();
+        .insert([newUser]);
 
       if (error) throw error;
       
@@ -125,50 +123,6 @@ const Users = () => {
     }
   };
 
-  const handleView = (userId) => {
-    navigate(`/users/${userId}`);
-  };
-
-  const handleEdit = (user) => {
-    alert(`Editing user: ${user.name}`);
-  };
-
-  const handleToggleStatus = async (user) => {
-    const isCurrentlyActive = user.status?.toLowerCase() === 'active';
-    const newStatus = isCurrentlyActive ? 'suspended' : 'active';
-    const confirmMsg = `Are you sure you want to ${isCurrentlyActive ? 'suspend' : 'activate'} ${user.name}?`;
-    
-    if (window.confirm(confirmMsg)) {
-      try {
-        const { error } = await supabase
-          .from('users')
-          .update({ status: newStatus })
-          .eq('id', user.id);
-
-        if (error) throw error;
-        fetchUsers();
-      } catch (err) {
-        alert('Error updating status: ' + err.message);
-      }
-    }
-  };
-
-  const handleDelete = async (user) => {
-    if (window.confirm(`Permanently delete ${user.name}? This cannot be undone.`)) {
-      try {
-        const { error } = await supabase
-          .from('users')
-          .delete()
-          .eq('id', user.id);
-
-        if (error) throw error;
-        setUsers(users.filter(u => u.id !== user.id));
-      } catch (err) {
-        alert('Error deleting user: ' + err.message);
-      }
-    }
-  };
-
   const SortIcon = ({ columnKey }) => {
     if (sortConfig.key !== columnKey) return <MdSort className="text-gray-300" />;
     return sortConfig.direction === 'asc' ? <MdArrowUpward className="text-blue-600" /> : <MdArrowDownward className="text-blue-600" />;
@@ -176,7 +130,7 @@ const Users = () => {
 
   const ThSortable = ({ label, columnKey, align = 'left' }) => (
     <th 
-      className={`px-6 py-4 text-sm font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 transition-colors ${align === 'right' ? 'text-right' : ''}`}
+      className={`px-6 py-4 text-sm font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 transition-colors whitespace-nowrap ${align === 'right' ? 'text-right' : ''}`}
       onClick={() => requestSort(columnKey)}
     >
       <div className={`flex items-center gap-1 ${align === 'right' ? 'justify-end' : ''}`}>
@@ -187,18 +141,18 @@ const Users = () => {
   );
 
   return (
-    <div className="p-6">
+    <div className="p-4 md:p-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">User Management</h1>
-          <p className="text-sm text-gray-500">View and manage your application users</p>
+          <h1 className="text-xl md:text-2xl font-bold text-gray-800">User Management</h1>
+          <p className="text-xs md:text-sm text-gray-500">View and manage your application users</p>
         </div>
-        <div className="flex gap-2 w-full md:w-auto">
-          <div className="relative flex-1 md:w-64">
+        <div className="flex flex-wrap gap-2 w-full md:w-auto">
+          <div className="relative flex-1 min-w-[200px]">
             <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
             <input
               type="text"
-              placeholder="Search name or phone..."
+              placeholder="Search..."
               className="pl-10 pr-4 py-2 w-full border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -207,7 +161,6 @@ const Users = () => {
           <button 
             onClick={fetchUsers}
             className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
-            title="Refresh Data"
           >
             <MdRefresh size={20} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -215,14 +168,14 @@ const Users = () => {
             onClick={() => setIsAddModalOpen(true)}
             className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm whitespace-nowrap"
           >
-            <MdAdd size={20} /> Add User
+            <MdAdd size={20} /> <span className="hidden sm:inline">Add User</span>
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg">
-          Error: {error}. Make sure your Supabase table 'users' exists and columns match.
+        <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm">
+          Error: {error}
         </div>
       )}
 
@@ -231,18 +184,16 @@ const Users = () => {
           {loading ? (
             <div className="p-20 text-center text-gray-500">
               <div className="animate-spin inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full mb-4"></div>
-              <p>Fetching users from Supabase...</p>
+              <p className="text-sm">Fetching users...</p>
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
               <thead className="bg-gray-50 border-b border-gray-100">
                 <tr>
-                  <ThSortable label="ID" columnKey="id" />
-                  <ThSortable label="Name" columnKey="name" />
+                  <ThSortable label="User" columnKey="name" />
                   <ThSortable label="Plan" columnKey="plan" />
                   <ThSortable label="Status" columnKey="status" />
-                  <ThSortable label="Tokens Used" columnKey="total_tokens_used" />
-                  <ThSortable label="Daily Msgs" columnKey="total_daily_messages" />
+                  <ThSortable label="Total Tokens" columnKey="total_tokens_used" />
                   <ThSortable label="Total Msgs" columnKey="total_messages" />
                   <th className="px-6 py-4 text-sm font-semibold text-gray-600 text-right">Actions</th>
                 </tr>
@@ -250,58 +201,33 @@ const Users = () => {
               <tbody className="divide-y divide-gray-100">
                 {sortedUsers.length > 0 ? (
                   sortedUsers.map((user, index) => (
-                    <tr key={user.id || user.phone || index} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                        {user.id}
-                      </td>
+                    <tr key={user.id || index} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4">
-                        <div className="font-medium text-gray-900">{user.name || 'N/A'}</div>
-                        <div className="text-sm text-gray-500">{user.phone || 'No phone'}</div>
+                        <div className="font-medium text-gray-900 text-sm">{user.name || 'N/A'}</div>
+                        <div className="text-[10px] text-gray-500 font-mono">{user.phone || 'No phone'}</div>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{user.plan || 'Free'}</td>
-                      <td className="px-6 py-4 text-sm">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(user.status)}`}>
+                      <td className="px-6 py-4 text-xs text-gray-600">{user.plan || 'Free'}</td>
+                      <td className="px-6 py-4 text-xs">
+                        <span className={`px-2 py-0.5 rounded-full font-medium ${getStatusColor(user.status)}`}>
                           {user.status || 'Unknown'}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-600">
+                      <td className="px-6 py-4 text-xs text-gray-600">
                         {user.total_tokens_used?.toLocaleString() || 0}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-600">
-                        {user.total_daily_messages || 0}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-600 font-semibold text-gray-900">
+                      <td className="px-6 py-4 text-xs text-gray-600 font-semibold">
                         {user.total_messages || 0}
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <div className="flex justify-end gap-2">
+                        <div className="flex justify-end gap-1">
                           <button 
-                            onClick={() => handleView(user.id)}
-                            className="p-2 text-gray-400 hover:text-blue-600 transition-colors" 
-                            title="View Details"
+                            onClick={() => navigate(`/users/${user.id}`)}
+                            className="p-1.5 text-gray-400 hover:text-blue-600" 
                           >
-                            <MdVisibility size={20} />
+                            <MdVisibility size={18} />
                           </button>
-                          <button 
-                            onClick={() => handleEdit(user)}
-                            className="p-2 text-gray-400 hover:text-green-600 transition-colors" 
-                            title="Edit"
-                          >
-                            <MdEdit size={20} />
-                          </button>
-                          <button 
-                            onClick={() => handleToggleStatus(user)}
-                            className={`p-2 transition-colors ${user.status?.toLowerCase() === 'active' ? 'text-gray-400 hover:text-orange-600' : 'text-green-500 hover:text-green-700'}`} 
-                            title={user.status?.toLowerCase() === 'active' ? 'Suspend' : 'Activate'}
-                          >
-                            {user.status?.toLowerCase() === 'active' ? <MdBlock size={20} /> : <MdCheckCircle size={20} />}
-                          </button>
-                          <button 
-                            onClick={() => handleDelete(user)}
-                            className="p-2 text-gray-400 hover:text-red-600 transition-colors" 
-                            title="Delete"
-                          >
-                            <MdDelete size={20} />
+                          <button className="p-1.5 text-gray-400 hover:text-red-600">
+                            <MdDelete size={18} />
                           </button>
                         </div>
                       </td>
@@ -309,8 +235,8 @@ const Users = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="8" className="px-6 py-10 text-center text-gray-500">
-                      {searchTerm ? 'No users matching your search.' : 'No users found in your Supabase table.'}
+                    <td colSpan="6" className="px-6 py-10 text-center text-gray-500 text-sm">
+                      No users found.
                     </td>
                   </tr>
                 )}
@@ -320,34 +246,34 @@ const Users = () => {
         </div>
       </div>
 
-      {/* Add User Modal */}
+      {/* Add User Modal - Already mostly responsive, just ensuring consistency */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
               <h3 className="text-lg font-bold text-gray-800">Add New User</h3>
-              <button onClick={() => setIsAddModalOpen(false)} className="text-gray-400 hover:text-gray-600 p-1">
+              <button onClick={() => setIsAddModalOpen(false)} className="text-gray-400 hover:text-gray-600">
                 <MdClose size={24} />
               </button>
             </div>
-            <form onSubmit={handleAddUser} className="p-6 space-y-4">
+            <form onSubmit={handleAddUser} className="p-4 space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Full Name</label>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Full Name</label>
                 <input
                   type="text"
                   required
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm"
                   placeholder="John Doe"
                   value={newUser.name}
                   onChange={(e) => setNewUser({...newUser, name: e.target.value})}
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Phone Number</label>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Phone Number</label>
                 <input
                   type="text"
                   required
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm font-mono"
                   placeholder="+91 9876543210"
                   value={newUser.phone}
                   onChange={(e) => setNewUser({...newUser, phone: e.target.value})}
@@ -355,9 +281,9 @@ const Users = () => {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">Plan</label>
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Plan</label>
                   <select
-                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-white"
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
                     value={newUser.plan}
                     onChange={(e) => setNewUser({...newUser, plan: e.target.value})}
                   >
@@ -367,9 +293,9 @@ const Users = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">Initial Status</label>
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Status</label>
                   <select
-                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-white"
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
                     value={newUser.status}
                     onChange={(e) => setNewUser({...newUser, status: e.target.value})}
                   >
@@ -378,18 +304,18 @@ const Users = () => {
                   </select>
                 </div>
               </div>
-              <div className="pt-4 flex gap-3">
+              <div className="pt-2 flex gap-3">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="flex-1 px-4 py-2 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 font-semibold text-sm transition-colors"
+                  className="flex-1 py-2 border border-gray-200 text-gray-600 rounded-lg font-bold text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={addingUser}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold text-sm transition-colors disabled:opacity-50"
+                  className="flex-1 py-2 bg-blue-600 text-white rounded-lg font-bold text-sm disabled:opacity-50"
                 >
                   {addingUser ? 'Adding...' : 'Add User'}
                 </button>

@@ -15,16 +15,16 @@ const Analytics = () => {
   ];
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">Detailed Analytics</h1>
+    <div className="p-4 md:p-6">
+      <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-6">Detailed Analytics</h1>
       
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-8">
         <StatCard title="Growth Rate" value="+15.4%" icon={<MdTrendingUp />} color="green" />
         <StatCard title="Avg. Messages/User" value="42" icon={<MdShowChart />} color="blue" />
         <StatCard title="Retention Rate" value="88%" icon={<MdBarChart />} color="purple" />
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-6 pb-6">
         <DashboardChart 
           data={analyticsData} 
           title="Monthly Message Growth" 

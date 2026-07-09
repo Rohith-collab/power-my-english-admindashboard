@@ -25,7 +25,6 @@ const Dashboard = () => {
       try {
         setLoading(true);
 
-        // Fetch all users to aggregate stats based on the public.users schema provided
         const { data: users, error: usersError } = await supabase
           .from('users')
           .select('*');
@@ -44,12 +43,10 @@ const Dashboard = () => {
           const todayTokens = users.reduce((acc, u) => acc + (Number(u.total_daily_tokens) || 0), 0);
           const monthlyTokens = users.reduce((acc, u) => acc + (Number(u.total_monthly_tokens) || 0), 0);
           
-          // Breakdown of total usage across all users
           const sttTokens = users.reduce((acc, u) => acc + (Number(u.total_stt_tokens_used) || 0), 0);
           const modelTokens = users.reduce((acc, u) => acc + (Number(u.total_model_tokens_used) || 0), 0);
           const ttsTokens = users.reduce((acc, u) => acc + (Number(u.total_tts_tokens_used) || 0), 0);
 
-          // Estimated Costs ($0.02 per 1k tokens placeholder)
           const TOKEN_PRICE = 0.00002; 
           const todayCost = todayTokens * TOKEN_PRICE;
           const monthlyCost = monthlyTokens * TOKEN_PRICE;
@@ -65,14 +62,12 @@ const Dashboard = () => {
             { title: 'Active Users', value: activeUsers.toLocaleString(), icon: <MdPeople />, color: 'green' },
           ]);
 
-          // Bar Graph: Message Activity (Comparing Daily, Monthly, Total)
           setMessageChartData([
             { name: 'Daily', count: todayMessages },
             { name: 'Monthly', count: monthlyMessages },
             { name: 'Total', count: totalMessages }
           ]);
 
-          // Bar Graph: Token Usage (Breakdown by service)
           setTokenChartData([
             { name: 'STT', tokens: sttTokens },
             { name: 'Model', tokens: modelTokens },
@@ -96,34 +91,34 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
+    <div className="p-4 md:p-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Overview</h1>
-          <p className="text-sm text-gray-500">Real-time platform usage from users table</p>
+          <h1 className="text-xl md:text-2xl font-bold text-gray-800">Overview</h1>
+          <p className="text-xs md:text-sm text-gray-500">Real-time platform usage</p>
         </div>
-        <div className="text-sm text-gray-400">
-          {loading ? 'Updating...' : `Last updated: ${new Date().toLocaleTimeString()}`}
+        <div className="text-[10px] md:text-sm text-gray-400 bg-white px-3 py-1 rounded-full border border-gray-100">
+          {loading ? 'Updating...' : `Updated: ${new Date().toLocaleTimeString()}`}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
         {stats.map((stat, index) => (
           <StatCard key={index} {...stat} />
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-6">
         <DashboardChart
           data={messageChartData}
-          title="Message Activity Overview"
+          title="Message Activity"
           dataKey="count"
           color="#3b82f6"
           type="bar"
         />
         <DashboardChart
           data={tokenChartData}
-          title="Total Token Usage by Service"
+          title="Token Breakdown"
           dataKey="tokens"
           color="#8b5cf6"
           type="bar"
