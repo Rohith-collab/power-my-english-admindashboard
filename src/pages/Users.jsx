@@ -219,6 +219,9 @@ const Users = () => {
                       <td className="px-6 py-4 text-xs text-gray-600 font-semibold">
                         {user.total_messages || 0}
                       </td>
+                      <td className="px-6 py-4 text-xs text-gray-600 font-semibold">
+                          {user.total_daily_messages || 0}
+                      </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-1">
                           <button 
