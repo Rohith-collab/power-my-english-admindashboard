@@ -194,8 +194,9 @@ const Users = () => {
                   <ThSortable label="Plan" columnKey="plan" />
                   <ThSortable label="Status" columnKey="status" />
                   <ThSortable label="Total Tokens" columnKey="total_tokens_used" />
-                  <ThSortable label="Today Msgs" columnKey="total_daily_messages" />
+
                   <ThSortable label="Total Msgs" columnKey="total_messages" />
+                  <ThSortable label="Today Msgs" columnKey="total_daily_messages" />
                   <th className="px-6 py-4 text-sm font-semibold text-gray-600 text-right">Actions</th>
                 </tr>
               </thead>
