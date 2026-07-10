@@ -5,6 +5,9 @@ import Dashboard from './pages/Dashboard';
 import Users from './pages/Users';
 import UserDetails from './pages/UserDetails';
 import Analytics from './pages/Analytics';
+import STT from './pages/STT';
+import AI from './pages/AI';
+import TTS from './pages/TTS';
 import Costs from './pages/Costs';
 import Settings from './pages/Settings';
 import { MdMenu, MdClose } from 'react-icons/md';
@@ -52,6 +55,9 @@ function App() {
               <Route path="/users" element={<Users />} />
               <Route path="/users/:id" element={<UserDetails />} />
               <Route path="/analytics" element={<Analytics />} />
+              <Route path="/stt" element={<STT />} />
+              <Route path="/ai" element={<AI />} />
+              <Route path="/tts" element={<TTS />} />
               <Route path="/costs" element={<Costs />} />
               <Route path="/settings" element={<Settings />} />
             </Routes>
